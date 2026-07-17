@@ -1,31 +1,59 @@
 # Tech Tool Demo: Azure Application Insights
 
-This repository contains all the assets needed to complete the Tech Tool Demo for Azure Application Insights.
+A small Node.js/Express service instrumented with Azure Application Insights, used to
+demonstrate how request, performance, exception, and custom-event telemetry flows from a
+running application into Azure's monitoring blades.
 
-## 1. Demo Application
-Located in the `demo-app/` folder. It is a simple Node.js application pre-instrumented with Application Insights.
+## Demo application
 
-**To Run the Demo App:**
-1. You must have an Azure Subscription.
-2. Go to the Azure Portal, search for **Application Insights**, and create a new resource.
-3. Once created, copy the **Connection String** from the Overview page.
-4. Open `demo-app/index.js` and replace `<YOUR_CONNECTION_STRING_HERE>` with your actual connection string.
-5. In your terminal, navigate to `demo-app` and run:
+Located in `demo-app/`. It exposes four endpoints, each designed to light up a different
+part of Application Insights:
+
+| Endpoint | What it demonstrates |
+|---|---|
+| `/success` | Request tracking plus a custom event (`SuccessfulRequestEvent`) |
+| `/delay` | Performance tracking — responds after a deliberate 2 second delay |
+| `/error` | Exception tracking — reports a handled exception and returns HTTP 500 |
+| `/generate-load` | Trace volume — emits 100 log traces in one request |
+
+The app runs without Azure configured; it prints a warning and skips telemetry.
+
+## Configuration
+
+The connection string is read from the `APPLICATIONINSIGHTS_CONNECTION_STRING`
+environment variable.
+
+> **Do not paste the connection string into `index.js`.** This repository is public, and
+> the connection string contains your InstrumentationKey. Anyone who finds it can send
+> telemetry to your resource.
+
+1. In the [Azure Portal](https://portal.azure.com), create an **Application Insights** resource.
+2. Copy the **Connection String** from its Overview page.
+3. Set it in your shell, then start the app:
+
    ```bash
+   # Windows PowerShell
+   $env:APPLICATIONINSIGHTS_CONNECTION_STRING = "InstrumentationKey=...;IngestionEndpoint=..."
+
+   # macOS / Linux
+   export APPLICATIONINSIGHTS_CONNECTION_STRING="InstrumentationKey=...;IngestionEndpoint=..."
+   ```
+
+   ```bash
+   cd demo-app
+   npm install
    npm start
    ```
-6. Visit the underlying endpoints (e.g., `http://localhost:3000/success`, `http://localhost:3000/error`) manually to generate telemetry data.
 
-## 2. Presentation Slides & Diagram
-- **`presentation_draft.md`**: Contains the draft text for your slides, explaining problems solved, patterns, and usage.
-- **`architecture_diagram.md`**: Contains an architecture breakdown using mermaid syntax.
+The app logs `Application Insights initialized.` when the connection string is picked up,
+instead of the warning banner.
 
-## 3. Screen Recording Requirements
-To finish your assignment:
-1. Start the Node.js application and trigger some endpoints.
-2. Open the Azure Portal and navigate to your Application Insights resource.
-3. Start your screen recording! Show:
-   - Your slides/presentation.
-   - The application running locally.
-   - The Live Metrics Stream and/or Failures tab in Azure showing the newly generated telemetry data.
-4. Upload the video to a shareable platform and submit the link along with your slides.
+## Recording the demo
+
+See [RECORDING_GUIDE.md](RECORDING_GUIDE.md) for a shot-by-shot walkthrough of capturing
+this as a GIF.
+
+## Supporting material
+
+- **`presentation_draft.md`** — slide text covering the problems solved, patterns, and usage.
+- **`architecture_diagram.md`** — architecture breakdown in mermaid syntax.
